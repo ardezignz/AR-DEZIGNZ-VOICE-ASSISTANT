@@ -6,46 +6,100 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AR DEZIGNZ Voice Assistant</title>
 </head>
-<body style="font-family:Arial;text-align:center;padding:50px">
+
+<body style="font-family:Arial;text-align:center;padding:50px;background:#101827;color:white">
+
   <h1>AR DEZIGNZ AI</h1>
-  <h2>Voice Assistant</h2>
-  <button id="start">🎙️ Start Listening</button>
+  <h2>Jarvis Voice Assistant</h2>
+
+  <button id="start" style="padding:15px 25px;font-size:18px;cursor:pointer">
+    🎙️ Start Listening
+  </button>
+
+  <button id="stop" style="padding:15px 25px;font-size:18px;cursor:pointer">
+    🔇 Stop Voice
+  </button>
+
   <p id="status">Ready</p>
   <p id="heard"></p>
+
   <script>
     const SpeechRecognition =
       window.SpeechRecognition || window.webkitSpeechRecognition;
 
-    document.getElementById('start').onclick = () => {
+    function speakText(text) {
+      if (!("speechSynthesis" in window)) {
+        document.getElementById("status").textContent =
+          "Voice output is not supported.";
+        return;
+      }
+
+      window.speechSynthesis.cancel();
+
+      const speech = new SpeechSynthesisUtterance(text);
+      speech.lang = "en-US";
+      speech.rate = 0.95;
+      speech.pitch = 1;
+      speech.volume = 1;
+
+      speech.onstart = () => {
+        document.getElementById("status").textContent = "Speaking...";
+      };
+
+      speech.onend = () => {
+        document.getElementById("status").textContent = "Ready";
+      };
+
+      speech.onerror = () => {
+        document.getElementById("status").textContent = "Voice output error";
+      };
+
+      window.speechSynthesis.speak(speech);
+    }
+
+    document.getElementById("start").onclick = () => {
       if (!SpeechRecognition) {
-        document.getElementById('status').textContent =
-          'Voice recognition is not supported in this browser.';
+        document.getElementById("status").textContent =
+          "Voice recognition is not supported.";
         return;
       }
 
       const recognition = new SpeechRecognition();
-      recognition.lang = 'en-US';
+      recognition.lang = "en-US";
+      recognition.continuous = false;
 
       recognition.onstart = () => {
-        document.getElementById('status').textContent = 'Listening...';
+        document.getElementById("status").textContent = "Listening...";
       };
 
       recognition.onresult = (event) => {
-        document.getElementById('heard').textContent =
-          'You said: ' + event.results[0][0].transcript;
+        const transcript = event.results[0][0].transcript;
+
+        document.getElementById("heard").textContent =
+          "You said: " + transcript;
+
+        speakText("I heard you say: " + transcript);
       };
 
       recognition.onerror = (event) => {
-        document.getElementById('status').textContent =
-          'Error: ' + event.error;
+        document.getElementById("status").textContent =
+          "Error: " + event.error;
       };
 
       recognition.onend = () => {
-        document.getElementById('status').textContent = 'Ready';
+        if (!window.speechSynthesis.speaking) {
+          document.getElementById("status").textContent = "Ready";
+        }
       };
 
       recognition.start();
     };
+
+    document.getElementById("stop").onclick = () => {
+      window.speechSynthesis.cancel();
+      document.getElementById("status").textContent = "Voice stopped";
+    };
   </script>
+
 </body>
 </html>
