@@ -4,35 +4,126 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AR DEZIGNZ Voice Assistant</title>
+  <title>AR DEZIGNZ AI Assistant</title>
+
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+
+  <style>
+    body {
+      margin: 0;
+      padding: 25px;
+      font-family: Arial, sans-serif;
+      background: #101827;
+      color: white;
+      text-align: center;
+    }
+
+    .container {
+      max-width: 650px;
+      margin: 40px auto;
+      padding: 25px;
+      background: #1c293b;
+      border-radius: 18px;
+    }
+
+    h1 { color: #38bdf8; }
+
+    textarea {
+      width: 95%;
+      min-height: 110px;
+      padding: 12px;
+      margin: 15px 0;
+      border-radius: 10px;
+      border: none;
+      font-size: 16px;
+      box-sizing: border-box;
+    }
+
+    button {
+      padding: 13px 20px;
+      margin: 6px;
+      border: none;
+      border-radius: 9px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    #ask { background: #0284c7; color: white; }
+    #start { background: #16a34a; color: white; }
+    #stop { background: #dc2626; color: white; }
+
+    #answer {
+      text-align: left;
+      background: #101827;
+      padding: 15px;
+      border-radius: 10px;
+      min-height: 60px;
+      white-space: pre-wrap;
+      line-height: 1.5;
+    }
+
+    #status { color: #38bdf8; }
+    .cf-turnstile {
+      display: flex;
+      justify-content: center;
+      margin: 20px auto;
+    }
+  </style>
 </head>
 
-<body style="font-family:Arial;text-align:center;padding:50px;background:#101827;color:white">
+<body>
+  <div class="container">
+    <h1>AR DEZIGNZ AI</h1>
+    <h2>Jarvis Voice Assistant</h2>
 
-  <h1>AR DEZIGNZ AI</h1>
-  <h2>Jarvis Voice Assistant</h2>
+    <p id="status">Starting AI Assistant...</p>
 
-  <button id="start" style="padding:15px 25px;font-size:18px;cursor:pointer">
-    🎙️ Start Listening
-  </button>
+    <textarea id="message"
+      placeholder="Type your message or use the microphone..."></textarea>
 
-  <button id="stop" style="padding:15px 25px;font-size:18px;cursor:pointer">
-    🔇 Stop Voice
-  </button>
+    <div class="cf-turnstile"
+      data-sitekey="0x4AAAAAAGi5sIrjv9GbHy3m"
+      data-callback="onTurnstileSuccess"
+      data-expired-callback="onTurnstileExpired"
+      data-error-callback="onTurnstileError">
+    </div>
 
-  <p id="status">Ready</p>
-  <p id="heard"></p>
+    <button id="ask">Ask AI</button>
+    <button id="start">🎙️ Speak</button>
+    <button id="stop">🔇 Stop Voice</button>
+
+    <h3>AI Response</h3>
+    <div id="answer">Hello! I am your AR DEZIGNZ AI Assistant.</div>
+  </div>
 
   <script>
-    const SpeechRecognition =
-      window.SpeechRecognition || window.webkitSpeechRecognition;
+    const WORKER_URL =
+      "https://ar-dezignz-ai-bridge.ardezignz.workers.dev/";
+
+    let turnstileToken = "";
+    let recognition = null;
+
+    const statusBox = document.getElementById("status");
+    const messageBox = document.getElementById("message");
+    const answerBox = document.getElementById("answer");
+
+    window.onTurnstileSuccess = function(token) {
+      turnstileToken = token;
+      statusBox.textContent = "Security verified. AI Ready!";
+    };
+
+    window.onTurnstileExpired = function() {
+      turnstileToken = "";
+      statusBox.textContent = "Security check expired. Please wait.";
+    };
+
+    window.onTurnstileError = function() {
+      turnstileToken = "";
+      statusBox.textContent = "Security check error. Refresh the page.";
+    };
 
     function speakText(text) {
-      if (!("speechSynthesis" in window)) {
-        document.getElementById("status").textContent =
-          "Voice output is not supported.";
-        return;
-      }
+      if (!("speechSynthesis" in window)) return;
 
       window.speechSynthesis.cancel();
 
@@ -40,66 +131,119 @@
       speech.lang = "en-US";
       speech.rate = 0.95;
       speech.pitch = 1;
-      speech.volume = 1;
 
       speech.onstart = () => {
-        document.getElementById("status").textContent = "Speaking...";
+        statusBox.textContent = "Jarvis is speaking...";
       };
 
       speech.onend = () => {
-        document.getElementById("status").textContent = "Ready";
-      };
-
-      speech.onerror = () => {
-        document.getElementById("status").textContent = "Voice output error";
+        statusBox.textContent = "AI Ready";
       };
 
       window.speechSynthesis.speak(speech);
     }
 
-    document.getElementById("start").onclick = () => {
-      if (!SpeechRecognition) {
-        document.getElementById("status").textContent =
-          "Voice recognition is not supported.";
+    async function askAI() {
+      const message = messageBox.value.trim();
+
+      if (!message) {
+        statusBox.textContent = "Please enter a message.";
         return;
       }
 
-      const recognition = new SpeechRecognition();
+      if (!turnstileToken) {
+        statusBox.textContent = "Please wait for security verification.";
+        return;
+      }
+
+      document.getElementById("ask").disabled = true;
+      statusBox.textContent = "Thinking... Please wait.";
+      answerBox.textContent = "Connecting to Gemini AI...";
+
+      const tokenToSend = turnstileToken;
+      turnstileToken = "";
+
+      try {
+        const response = await fetch(WORKER_URL, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            message: message,
+            turnstileToken: tokenToSend
+          })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "AI request failed.");
+        }
+
+        if (!data.answer) {
+          throw new Error("No answer received from AI.");
+        }
+
+        answerBox.textContent = data.answer;
+        speakText(data.answer);
+
+      } catch (error) {
+        answerBox.textContent = "Error: " + error.message;
+        statusBox.textContent = "Connection problem. Please try again.";
+      } finally {
+        document.getElementById("ask").disabled = false;
+
+        if (window.turnstile) {
+          window.turnstile.reset();
+        }
+      }
+    }
+
+    document.getElementById("ask").onclick = askAI;
+
+    document.getElementById("start").onclick = () => {
+      const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+      if (!SpeechRecognition) {
+        statusBox.textContent = "Voice recognition is not supported.";
+        return;
+      }
+
+      if (recognition) recognition.stop();
+
+      recognition = new SpeechRecognition();
       recognition.lang = "en-US";
       recognition.continuous = false;
+      recognition.interimResults = false;
 
       recognition.onstart = () => {
-        document.getElementById("status").textContent = "Listening...";
+        statusBox.textContent = "Listening... Speak now.";
       };
 
       recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript;
-
-        document.getElementById("heard").textContent =
-          "You said: " + transcript;
-
-        speakText("I heard you say: " + transcript);
+        messageBox.value = transcript;
+        statusBox.textContent = "Voice converted to text. Press Ask AI.";
       };
 
       recognition.onerror = (event) => {
-        document.getElementById("status").textContent =
-          "Error: " + event.error;
+        statusBox.textContent = "Microphone error: " + event.error;
       };
 
       recognition.onend = () => {
-        if (!window.speechSynthesis.speaking) {
-          document.getElementById("status").textContent = "Ready";
-        }
+        recognition = null;
       };
 
       recognition.start();
     };
 
     document.getElementById("stop").onclick = () => {
+      if (recognition) recognition.stop();
       window.speechSynthesis.cancel();
-      document.getElementById("status").textContent = "Voice stopped";
+      statusBox.textContent = "Voice stopped.";
     };
   </script>
-
 </body>
 </html>
