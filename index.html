@@ -1,0 +1,51 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AR DEZIGNZ Voice Assistant</title>
+</head>
+<body style="font-family:Arial;text-align:center;padding:50px">
+  <h1>AR DEZIGNZ AI</h1>
+  <h2>Voice Assistant</h2>
+  <button id="start">🎙️ Start Listening</button>
+  <p id="status">Ready</p>
+  <p id="heard"></p>
+  <script>
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    document.getElementById('start').onclick = () => {
+      if (!SpeechRecognition) {
+        document.getElementById('status').textContent =
+          'Voice recognition is not supported in this browser.';
+        return;
+      }
+
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+
+      recognition.onstart = () => {
+        document.getElementById('status').textContent = 'Listening...';
+      };
+
+      recognition.onresult = (event) => {
+        document.getElementById('heard').textContent =
+          'You said: ' + event.results[0][0].transcript;
+      };
+
+      recognition.onerror = (event) => {
+        document.getElementById('status').textContent =
+          'Error: ' + event.error;
+      };
+
+      recognition.onend = () => {
+        document.getElementById('status').textContent = 'Ready';
+      };
+
+      recognition.start();
+    };
+  </script>
+</body>
+</html>
