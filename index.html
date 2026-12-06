@@ -1,311 +1,152 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AR DEZIGNZ AI Assistant</title>
-
-  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
-
-  <style>
-    body {
-      margin: 0;
-      padding: 25px;
-      font-family: Arial, sans-serif;
-      background: #101827;
-      color: white;
-      text-align: center;
-    }
-
-    .container {
-      max-width: 650px;
-      margin: 40px auto;
-      padding: 25px;
-      background: #1c293b;
-      border-radius: 18px;
-    }
-
-    h1 { color: #38bdf8; }
-
-    textarea {
-      width: 95%;
-      min-height: 110px;
-      padding: 12px;
-      margin: 15px 0;
-      border-radius: 10px;
-      border: none;
-      font-size: 16px;
-      box-sizing: border-box;
-    }
-
-    button {
-      padding: 13px 20px;
-      margin: 6px;
-      border: none;
-      border-radius: 9px;
-      font-size: 16px;
-      cursor: pointer;
-    }
-
-    #ask { background: #0284c7; color: white; }
-    #start { background: #16a34a; color: white; }
-    #stop { background: #dc2626; color: white; }
-
-    #answer {
-      text-align: left;
-      background: #101827;
-      padding: 15px;
-      border-radius: 10px;
-      min-height: 60px;
-      white-space: pre-wrap;
-      line-height: 1.5;
-    }
-
-    #status { color: #38bdf8; }
-    .cf-turnstile {
-      display: flex;
-      justify-content: center;
-      margin: 20px auto;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AR DEZIGNZ — AI Business Hub</title>
+<script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
+<style>
+:root{--navy:#101a2c;--navy2:#1b2b43;--gold:#e4bd70;--bg:#f4f6fa;--ink:#172033;--muted:#778196;--line:#e7eaf0;--blue:#17365d}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--ink)}
+.layout{display:flex;min-height:100vh}aside{width:245px;flex-shrink:0;background:var(--navy);color:#fff;padding:22px 15px}
+.brand{font-size:19px;font-weight:bold;color:var(--gold);margin:6px 9px 25px}.nav{display:block;width:100%;padding:12px 13px;margin:5px 0;border:0;border-radius:9px;background:transparent;color:#d4dbea;text-align:left;font-size:14px;cursor:pointer}.nav:hover,.nav.active{background:#263650;color:#fff}
+main{flex:1;min-width:0;padding:27px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:23px}h1{font-size:25px;margin:0 0 7px}.muted{color:var(--muted);font-size:13px}.tag{background:#fff1d6;color:#8a6425;padding:9px 13px;border-radius:20px;font-size:12px}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(120px,1fr));gap:14px;margin:20px 0}.card,.panel,.business{background:#fff;border:1px solid var(--line);border-radius:13px;padding:18px}.card small{color:#7a8496}.number{font-size:29px;font-weight:bold;margin-top:12px}.section-title{font-size:18px;margin:24px 0 13px}.businesses{display:grid;grid-template-columns:repeat(2,minmax(180px,1fr));gap:13px}.business strong{display:block;margin-bottom:7px}.business span{font-size:12px;color:#7a8496}.panel{margin-top:17px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+button{cursor:pointer}button.primary{background:var(--blue);color:#fff;border:0;border-radius:8px;padding:11px 15px}button.primary:hover{background:#244b7c}button:disabled{opacity:.55;cursor:not-allowed}.secondary{background:#edf1f6;color:#23334a;border:0;border-radius:8px;padding:10px 13px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #dce1e9;border-radius:7px;margin:6px 0 13px;font:inherit;background:white;color:var(--ink)}label{font-size:13px;font-weight:bold}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:15px;min-width:620px}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #edf0f4;vertical-align:top}th{color:#657086}.table-wrap{overflow-x:auto}.status{background:#fff2d8;color:#91631b;padding:5px 8px;border-radius:20px;font-size:11px}.hidden{display:none!important}.notice{background:#fff8e9;border:1px solid #f0dfb8;padding:13px;border-radius:9px;color:#72551f;font-size:13px;line-height:1.5}.empty{padding:25px;text-align:center;color:#7a8496}.response{white-space:pre-wrap;line-height:1.7;background:#f7f8fb;border:1px solid var(--line);border-radius:9px;padding:16px;min-height:100px}.turnstile-wrap{margin:14px 0}.small{font-size:12px;color:var(--muted)}.danger{color:#a33}
+@media(max-width:800px){.layout{display:block}aside{width:100%;padding:13px}.brand{margin:5px 8px 12px}.nav{display:inline-block;width:auto;padding:9px 10px;font-size:12px}main{padding:16px}.cards{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.businesses,.form-grid{grid-template-columns:1fr}.cards{gap:8px}.card{padding:13px}.number{font-size:24px}h1{font-size:22px}}
+</style>
 </head>
-
 <body>
-  <div class="container">
-    <h1>AR DEZIGNZ AI</h1>
-    <h2>Jarvis Voice Assistant</h2>
+<div class="layout">
+<aside>
+  <div class="brand">✦ AR DEZIGNZ</div>
+  <button class="nav active" data-page="home">▦ Overview</button>
+  <button class="nav" data-page="tasks">✓ Daily Tasks</button>
+  <button class="nav" data-page="business">◈ My Businesses</button>
+  <button class="nav" data-page="clients">♙ Client Leads</button>
+  <button class="nav" data-page="content">▤ Content Calendar</button>
+  <button class="nav" data-page="orders">▣ Orders</button>
+  <button class="nav" data-page="expenses">₹ Expenses</button>
+  <button class="nav" data-page="reports">▥ Reports</button>
+  <button class="nav" data-page="ai">✧ AI Command Center</button>
+  <p class="small" style="color:#aab6c9;margin:24px 9px 0">AR DEZIGNZ BUSINESS HUB</p>
+</aside>
+<main>
+<div class="top"><div><h1 id="pageTitle">Business Overview</h1><div class="muted">Your business, organized in one place.</div></div><div class="tag">● YOUR BUSINESS HUB</div></div>
 
-    <p id="status">Starting AI Assistant...</p>
+<section id="home">
+ <div class="notice">Welcome to your AR DEZIGNZ AI Business Hub. Manage your work and use your AI assistant from one dashboard.</div>
+ <div class="cards">
+  <div class="card"><small>Total Tasks</small><div class="number" id="total">0</div></div>
+  <div class="card"><small>Completed</small><div class="number" id="completed">0</div></div>
+  <div class="card"><small>Pending</small><div class="number" id="pending">0</div></div>
+  <div class="card"><small>Business Units</small><div class="number">4</div></div>
+ </div>
+ <h2 class="section-title">Your Business Units</h2>
+ <div class="businesses">
+  <div class="business"><strong>🎨 AR DEZIGNZ</strong><span>Graphic Design · UI/UX · Video Editing · Marketing</span></div>
+  <div class="business"><strong>👔 ZAA Lifestyle</strong><span>Fashion · Products · Content · Customers</span></div>
+  <div class="business"><strong>🛍 AR Fashion Hub</strong><span>Daraz · E-commerce · Product Listings</span></div>
+  <div class="business"><strong>📁 Office Work</strong><span>Excel · BOQs · Quotations · Reports</span></div>
+ </div>
+ <div class="panel"><h2>Quick Start</h2><p class="muted">Add a task or open AI Command Center to ask your assistant for help with any business.</p><button class="primary" onclick="navigate('tasks')">+ Add a Task</button> <button class="secondary" onclick="navigate('ai')">Open AI Assistant</button></div>
+</section>
 
-    <textarea id="message"
-      placeholder="Type your message or use the microphone..."></textarea>
-
-    <div class="cf-turnstile"
-      data-sitekey="0x4AAAAAAGi5sIrjv9GbHy3m"
-      data-callback="onTurnstileSuccess"
-      data-expired-callback="onTurnstileExpired"
-      data-error-callback="onTurnstileError">
-    </div>
-
-    <button id="ask">Ask AI</button>
-    <button id="start">🎙️ Speak</button>
-    <button id="stop">🔇 Stop Voice</button>
-
-    <h3>AI Response</h3>
-    <div id="answer">Hello! I am your AR DEZIGNZ AI Assistant.</div>
+<section id="tasks" class="hidden">
+ <div class="panel">
+  <div class="panel-head"><h2>Daily Tasks</h2><button class="primary" onclick="toggleForm('taskForm')">+ Add Task</button></div>
+  <div id="taskForm" class="hidden">
+   <h3>New Task</h3><div class="form-grid">
+    <div><label>Business</label><select id="taskBusiness"><option>AR DEZIGNZ</option><option>ZAA Lifestyle</option><option>AR Fashion Hub</option><option>Office Work</option></select></div>
+    <div><label>Task Name</label><input id="taskName" placeholder="Enter task name"></div>
+    <div><label>Priority</label><select id="taskPriority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+    <div><label>Deadline</label><input id="taskDeadline" type="date"></div>
+   </div><label>Description</label><textarea id="taskDescription" placeholder="Describe the task"></textarea><label>Notes</label><input id="taskNotes" placeholder="Optional notes">
+   <button class="primary" onclick="saveTask()">Save Task</button>
   </div>
+  <div id="taskMessage" class="muted"></div><div id="taskTable" class="empty">No tasks yet.</div>
+ </div>
+</section>
 
-  <script>
-    const WORKER_URL =
-      "https://ar-dezignz-ai-bridge.ardezignz.workers.dev/";
+<section id="business" class="hidden"><div class="businesses">
+ <div class="business"><strong>🎨 AR DEZIGNZ</strong><span>Design, UI/UX, editing and marketing projects.</span></div>
+ <div class="business"><strong>👔 ZAA Lifestyle</strong><span>Fashion brand and product management.</span></div>
+ <div class="business"><strong>🛍 AR Fashion Hub</strong><span>E-commerce and Daraz store.</span></div>
+ <div class="business"><strong>📁 Office Work</strong><span>Documents, quotations and spreadsheets.</span></div>
+</div></section>
 
-    let turnstileToken = "";
-    let recognition = null;
+<section id="clients" class="hidden"><div class="panel">
+ <div class="panel-head"><h2>Client Leads</h2><button class="primary" onclick="toggleForm('clientForm')">+ Add Client</button></div>
+ <div id="clientForm" class="hidden"><div class="form-grid"><div><label>Client Name</label><input id="clientName"></div><div><label>Business</label><select id="clientBusiness"><option>AR DEZIGNZ</option><option>ZAA Lifestyle</option><option>AR Fashion Hub</option><option>Office Work</option></select></div><div><label>Contact</label><input id="clientContact"></div><div><label>Service</label><input id="clientService"></div></div><label>Notes</label><input id="clientNotes"><button class="primary" onclick="addRecord('clients')">Save Client</button></div><div id="clientsTable"></div>
+</div></section>
 
-    const statusBox = document.getElementById("status");
-    const messageBox = document.getElementById("message");
-    const answerBox = document.getElementById("answer");
+<section id="content" class="hidden"><div class="panel">
+ <div class="panel-head"><h2>Content Calendar</h2><button class="primary" onclick="toggleForm('contentForm')">+ Add Content</button></div>
+ <div id="contentForm" class="hidden"><div class="form-grid"><div><label>Date</label><input id="contentDate" type="date"></div><div><label>Business</label><select id="contentBusiness"><option>AR DEZIGNZ</option><option>ZAA Lifestyle</option><option>AR Fashion Hub</option><option>Office Work</option></select></div><div><label>Platform</label><input id="contentPlatform" placeholder="Instagram, Facebook..."></div><div><label>Content Type</label><input id="contentType" placeholder="Reel, Post, Story..."></div></div><label>Topic</label><input id="contentTopic"><button class="primary" onclick="addRecord('content')">Save Content</button></div><div id="contentTable"></div>
+</div></section>
 
-    window.onTurnstileSuccess = function(token) {
-      turnstileToken = token;
-      statusBox.textContent = "Security verified. AI Ready!";
-    };
+<section id="orders" class="hidden"><div class="panel">
+ <div class="panel-head"><h2>Orders</h2><button class="primary" onclick="toggleForm('orderForm')">+ Add Order</button></div>
+ <div id="orderForm" class="hidden"><div class="form-grid"><div><label>Business</label><select id="orderBusiness"><option>AR DEZIGNZ</option><option>ZAA Lifestyle</option><option>AR Fashion Hub</option><option>Office Work</option></select></div><div><label>Customer</label><input id="orderCustomer"></div><div><label>Product / Service</label><input id="orderProduct"></div><div><label>Amount</label><input id="orderAmount" type="number" min="0"></div></div><button class="primary" onclick="addRecord('orders')">Save Order</button></div><div id="ordersTable"></div>
+</div></section>
 
-    window.onTurnstileExpired = function() {
-      turnstileToken = "";
-      statusBox.textContent = "Security check expired. Please wait.";
-    };
+<section id="expenses" class="hidden"><div class="panel">
+ <div class="panel-head"><h2>Expenses</h2><button class="primary" onclick="toggleForm('expenseForm')">+ Add Expense</button></div>
+ <div id="expenseForm" class="hidden"><div class="form-grid"><div><label>Business</label><select id="expenseBusiness"><option>AR DEZIGNZ</option><option>ZAA Lifestyle</option><option>AR Fashion Hub</option><option>Office Work</option></select></div><div><label>Category</label><input id="expenseCategory"></div><div><label>Description</label><input id="expenseDescription"></div><div><label>Amount</label><input id="expenseAmount" type="number" min="0"></div></div><button class="primary" onclick="addRecord('expenses')">Save Expense</button></div><div id="expensesTable"></div>
+</div></section>
 
-    window.onTurnstileError = function() {
-      turnstileToken = "";
-      statusBox.textContent = "Security check error. Refresh the page.";
-    };
+<section id="reports" class="hidden"><div class="panel"><h2>Business Summary</h2><div id="reportSummary"></div><p class="small">Summary is calculated from records saved in this browser.</p></div></section>
 
-    function speakText(text) {
-      if (!("speechSynthesis" in window)) return;
+<section id="ai" class="hidden"><div class="panel">
+ <h2>✧ AR DEZIGNZ AI Assistant</h2><p class="muted">Your AI business assistant — type a request or speak naturally.</p>
+ <label>Choose Business</label><select id="aiBusiness"><option>All Businesses</option><option>AR DEZIGNZ</option><option>ZAA Lifestyle</option><option>AR Fashion Hub</option><option>Office Work</option></select>
+ <label>Your Instruction</label><textarea id="aiPrompt" rows="5" placeholder="Example: Create 5 Instagram captions for AR DEZIGNZ..."></textarea>
+ <div class="form-grid"><div><label>Voice Language</label><select id="aiVoiceLanguage"><option value="en-US">English</option><option value="ur-PK">Urdu (Pakistan)</option></select></div><div><label>Response Voice</label><select id="voiceMode"><option value="auto">Speak response automatically</option><option value="manual">Text only (manual speak)</option></select></div></div>
+ <button class="primary" id="voiceButton" onclick="startVoiceCommand()">🎙️ Start Voice Command</button>
+ <button class="secondary" onclick="stopSpeaking()">🔇 Stop Voice</button>
+ <button class="primary" id="aiButton" onclick="askAI()">✧ Ask AI Assistant</button>
+ <p id="voiceStatus" class="muted">Voice assistant is ready.</p>
+ <div class="turnstile-wrap"><div class="cf-turnstile" data-sitekey="0x4AAAAAAGi5sIrjv9GbHy3m" data-callback="onTurnstileSuccess" data-expired-callback="onTurnstileExpired" data-error-callback="onTurnstileError"></div></div>
+ <div class="panel"><h3>AI Response</h3><div id="aiResponse" class="response">Hello! I am your AR DEZIGNZ AI Assistant.</div><button class="secondary" onclick="speakCurrentResponse()">🔊 Speak Response</button></div>
+ <p class="small">AI service is provided through your protected Cloudflare Worker. Never enter passwords, API keys or private customer credentials here.</p>
+</div></section>
 
-      window.speechSynthesis.cancel();
-
-      const speech = new SpeechSynthesisUtterance(text);
-      speech.lang = "en-US";
-      speech.rate = 0.95;
-      speech.pitch = 1;
-
-      speech.onstart = () => {
-        statusBox.textContent = "Jarvis is speaking...";
-      };
-
-      speech.onend = () => {
-        statusBox.textContent = "AI Ready";
-      };
-
-      window.speechSynthesis.speak(speech);
-    }
-
-    async function askAI() {
-      const message = messageBox.value.trim();
-
-      if (!message) {
-        statusBox.textContent = "Please enter a message.";
-        return;
-      }
-
-      if (!turnstileToken) {
-        statusBox.textContent = "Please wait for security verification.";
-        return;
-      }
-
-      document.getElementById("ask").disabled = true;
-      statusBox.textContent = "Thinking... Please wait.";
-      answerBox.textContent = "Connecting to Gemini AI...";
-
-      const tokenToSend = turnstileToken;
-      turnstileToken = "";
-
-      try {
-        const response = await fetch(WORKER_URL, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            message: message,
-            turnstileToken: tokenToSend
-          })
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || "AI request failed.");
-        }
-
-        if (!data.answer) {
-          throw new Error("No answer received from AI.");
-        }
-
-        answerBox.textContent = data.answer;
-        speakText(data.answer);
-
-      } catch (error) {
-        answerBox.textContent = "Error: " + error.message;
-        statusBox.textContent = "Connection problem. Please try again.";
-      } finally {
-        document.getElementById("ask").disabled = false;
-
-        if (window.turnstile) {
-          window.turnstile.reset();
-        }
-      }
-    }
-
-    document.getElementById("ask").onclick = askAI;
-
-    
-document.getElementById("start").onclick = async () => {
-  const SpeechRecognition =
-    window.SpeechRecognition || window.webkitSpeechRecognition;
-
-  if (!SpeechRecognition) {
-    statusBox.textContent = "Voice recognition is not supported in this browser.";
-    return;
-  }
-
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-    statusBox.textContent = "Microphone access is unavailable.";
-    return;
-  }
-
-  try {
-    statusBox.textContent = "Requesting microphone access...";
-
-    // First request microphone permission
-    const stream = await navigator.mediaDevices.getUserMedia({
-      audio: true
-    });
-
-    // Release microphone after permission is granted
-    stream.getTracks().forEach(track => track.stop());
-
-    if (recognition) {
-      recognition.abort();
-      recognition = null;
-    }
-
-    recognition = new SpeechRecognition();
-    recognition.lang = "en-US";
-    recognition.continuous = false;
-    recognition.interimResults = false;
-    recognition.maxAlternatives = 1;
-
-    recognition.onstart = () => {
-      statusBox.textContent = "Listening... Speak now.";
-    };
-
-    recognition.onresult = (event) => {
-      const transcript = event.results[0][0].transcript;
-      messageBox.value = transcript;
-      statusBox.textContent = "Voice converted! Press Ask AI.";
-    };
-
-    recognition.onerror = (event) => {
-      statusBox.textContent = "Voice error: " + event.error;
-    };
-
-    recognition.onend = () => {
-      recognition = null;
-    };
-
-    recognition.start();
-
-  } catch (error) {
-    statusBox.textContent =
-      "Microphone access error: " + error.message;
-  }
-};
-
-      const SpeechRecognition =
-        window.SpeechRecognition || window.webkitSpeechRecognition;
-
-      if (!SpeechRecognition) {
-        statusBox.textContent = "Voice recognition is not supported.";
-        return;
-      }
-
-      if (recognition) recognition.stop();
-
-      recognition = new SpeechRecognition();
-      recognition.lang = "en-US";
-      recognition.continuous = false;
-      recognition.interimResults = false;
-
-      recognition.onstart = () => {
-        statusBox.textContent = "Listening... Speak now.";
-      };
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        messageBox.value = transcript;
-        statusBox.textContent = "Voice converted to text. Press Ask AI.";
-      };
-
-      recognition.onerror = (event) => {
-        statusBox.textContent = "Microphone error: " + event.error;
-      };
-
-      recognition.onend = () => {
-        recognition = null;
-      };
-
-      recognition.start();
-    };
-
-    document.getElementById("stop").onclick = () => {
-      if (recognition) recognition.stop();
-      window.speechSynthesis.cancel();
-      statusBox.textContent = "Voice stopped.";
-    };
-  </script>
+</main></div>
+<script>
+const WORKER_URL="https://ar-dezignz-ai-bridge.ardezignz.workers.dev/";
+const STORE_KEY="ar_dezignz_business_hub_v1";
+const titles={home:"Business Overview",tasks:"Daily Tasks",business:"My Businesses",clients:"Client Leads",content:"Content Calendar",orders:"Orders",expenses:"Expenses",reports:"Monthly Reports",ai:"AI Command Center"};
+let store=loadStore(),turnstileToken="",recognition=null;
+function loadStore(){try{return JSON.parse(localStorage.getItem(STORE_KEY))||{tasks:[],clients:[],content:[],orders:[],expenses:[]}}catch(e){return{tasks:[],clients:[],content:[],orders:[],expenses:[]}}}
+function persist(){localStorage.setItem(STORE_KEY,JSON.stringify(store));renderAll()}
+function navigate(id){document.querySelectorAll("main section").forEach(s=>s.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===id));document.getElementById("pageTitle").textContent=titles[id];renderAll()}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
+function toggleForm(id){document.getElementById(id).classList.toggle("hidden")}
+function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function tableHTML(headers,rows){if(!rows.length)return '<div class="empty">No records yet. Use the Add button to create one.</div>';return '<div class="table-wrap"><table><thead><tr>'+headers.map(h=>'<th>'+h+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table></div>'}
+function renderTasks(){document.getElementById("taskTable").innerHTML=tableHTML(["Task","Business","Priority","Status","Deadline","Action"],store.tasks.map((t,i)=>'<tr><td><b>'+esc(t.name)+'</b><br><span class="small">'+esc(t.description)+'</span></td><td>'+esc(t.business)+'</td><td>'+esc(t.priority)+'</td><td><span class="status">'+esc(t.status)+'</span></td><td>'+esc(t.deadline||"—")+'</td><td><button class="secondary" onclick="toggleTask('+i+')">'+(t.status==="Completed"?"Reopen":"Complete")+'</button></td></tr>'))}
+function saveTask(){const name=document.getElementById("taskName").value.trim();if(!name){alert("Please enter a task name.");return}store.tasks.unshift({id:Date.now(),name,business:document.getElementById("taskBusiness").value,priority:document.getElementById("taskPriority").value,deadline:document.getElementById("taskDeadline").value,description:document.getElementById("taskDescription").value.trim(),notes:document.getElementById("taskNotes").value.trim(),status:"Pending",date:new Date().toISOString()});["taskName","taskDeadline","taskDescription","taskNotes"].forEach(id=>document.getElementById(id).value="");document.getElementById("taskForm").classList.add("hidden");document.getElementById("taskMessage").textContent="Task saved on this device.";persist()}
+function toggleTask(i){store.tasks[i].status=store.tasks[i].status==="Completed"?"Pending":"Completed";persist()}
+function addRecord(type){const map={clients:{fields:["clientName","clientBusiness","clientContact","clientService","clientNotes"],names:["name","business","contact","service","notes"]},content:{fields:["contentDate","contentBusiness","contentPlatform","contentType","contentTopic"],names:["date","business","platform","type","topic"]},orders:{fields:["orderBusiness","orderCustomer","orderProduct","orderAmount"],names:["business","customer","product","amount"]},expenses:{fields:["expenseBusiness","expenseCategory","expenseDescription","expenseAmount"],names:["business","category","description","amount"]}};const cfg=map[type],obj={id:Date.now(),created:new Date().toISOString()};cfg.fields.forEach((id,i)=>obj[cfg.names[i]]=document.getElementById(id).value.trim());if(!obj[cfg.names[0]]){alert("Please fill in the first field.");return}store[type].unshift(obj);cfg.fields.forEach(id=>document.getElementById(id).value="");document.getElementById(type==="clients"?"clientForm":type==="content"?"contentForm":type==="orders"?"orderForm":"expenseForm").classList.add("hidden");persist()}
+function renderAll(){const done=store.tasks.filter(t=>t.status==="Completed").length;document.getElementById("total").textContent=store.tasks.length;document.getElementById("completed").textContent=done;document.getElementById("pending").textContent=store.tasks.length-done;renderTasks();
+document.getElementById("clientsTable").innerHTML=tableHTML(["Client","Business","Contact","Service"],store.clients.map(x=>'<tr><td>'+esc(x.name)+'</td><td>'+esc(x.business)+'</td><td>'+esc(x.contact)+'</td><td>'+esc(x.service)+'</td></tr>'));
+document.getElementById("contentTable").innerHTML=tableHTML(["Date","Business","Platform","Type","Topic"],store.content.map(x=>'<tr><td>'+esc(x.date)+'</td><td>'+esc(x.business)+'</td><td>'+esc(x.platform)+'</td><td>'+esc(x.type)+'</td><td>'+esc(x.topic)+'</td></tr>'));
+document.getElementById("ordersTable").innerHTML=tableHTML(["Business","Customer","Product / Service","Amount"],store.orders.map(x=>'<tr><td>'+esc(x.business)+'</td><td>'+esc(x.customer)+'</td><td>'+esc(x.product)+'</td><td>'+esc(x.amount)+'</td></tr>'));
+document.getElementById("expensesTable").innerHTML=tableHTML(["Business","Category","Description","Amount"],store.expenses.map(x=>'<tr><td>'+esc(x.business)+'</td><td>'+esc(x.category)+'</td><td>'+esc(x.description)+'</td><td>'+esc(x.amount)+'</td></tr>'));
+const totalExpense=store.expenses.reduce((s,x)=>s+(Number(x.amount)||0),0),totalOrders=store.orders.reduce((s,x)=>s+(Number(x.amount)||0),0);
+document.getElementById("reportSummary").innerHTML='<div class="cards"><div class="card"><small>Tasks Completed</small><div class="number">'+done+'</div></div><div class="card"><small>Client Leads</small><div class="number">'+store.clients.length+'</div></div><div class="card"><small>Orders Value</small><div class="number">'+esc(totalOrders)+'</div></div><div class="card"><small>Total Expenses</small><div class="number">'+esc(totalExpense)+'</div></div></div>'}
+window.onTurnstileSuccess=token=>{turnstileToken=token;document.getElementById("voiceStatus").textContent="Security verified. AI is ready."};
+window.onTurnstileExpired=()=>{turnstileToken="";document.getElementById("voiceStatus").textContent="Security check expired. Please wait for verification."};
+window.onTurnstileError=()=>{turnstileToken="";document.getElementById("voiceStatus").textContent="Security check error. Refresh the page."};
+function speakText(text){if(!("speechSynthesis"in window))return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=document.getElementById("aiVoiceLanguage").value;u.rate=.96;u.pitch=1;u.onstart=()=>document.getElementById("voiceStatus").textContent="AI is speaking...";u.onend=()=>document.getElementById("voiceStatus").textContent="AI assistant is ready.";window.speechSynthesis.speak(u)}
+function speakCurrentResponse(){speakText(document.getElementById("aiResponse").textContent)}
+function stopSpeaking(){if(window.speechSynthesis)window.speechSynthesis.cancel();if(recognition){recognition.stop();recognition=null}document.getElementById("voiceStatus").textContent="Voice stopped."}
+function startVoiceCommand(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){alert("Voice recognition is not supported. Please use Chrome.");return}recognition=new SR();recognition.lang=document.getElementById("aiVoiceLanguage").value;recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>{document.getElementById("voiceButton").textContent="🔴 Listening...";document.getElementById("voiceStatus").textContent="Listening. Speak now."};recognition.onresult=e=>{document.getElementById("aiPrompt").value=e.results[0][0].transcript;document.getElementById("voiceStatus").textContent="Voice captured. Sending to AI...";askAI()};recognition.onerror=e=>document.getElementById("voiceStatus").textContent="Voice error: "+e.error;recognition.onend=()=>{recognition=null;document.getElementById("voiceButton").textContent="🎙️ Start Voice Command"};try{recognition.start()}catch(e){document.getElementById("voiceStatus").textContent="Could not start microphone: "+e.message}}
+async function askAI(){const prompt=document.getElementById("aiPrompt").value.trim(),business=document.getElementById("aiBusiness").value,button=document.getElementById("aiButton"),out=document.getElementById("aiResponse");if(!prompt){alert("Please enter or speak an instruction.");return}if(!turnstileToken){document.getElementById("voiceStatus").textContent="Please wait for security verification.";return}button.disabled=true;button.textContent="AI is thinking...";out.textContent="Connecting to Gemini AI...";const token=turnstileToken;turnstileToken="";const context="You are AR DEZIGNZ AI BUSINESS ASSISTANT. Help manage: AR DEZIGNZ (graphic design, UI/UX, video editing, digital marketing), ZAA Lifestyle (fashion brand), AR Fashion Hub (Daraz/e-commerce/SEO listings), and Office Work (Excel, BOQs, quotations, reports). Be practical, clear, professional, and use simple English or Roman Urdu based on the user's language. Selected business: "+business+". Current dashboard counts: "+store.tasks.length+" tasks, "+store.clients.length+" client leads, "+store.orders.length+" orders, "+store.expenses.length+" expenses. Do not claim to change records or perform external actions. User request: "+prompt;try{const res=await fetch(WORKER_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:context,turnstileToken:token})});const data=await res.json();if(!res.ok)throw new Error(data.error||"AI request failed");if(!data.answer)throw new Error("No answer received from AI");out.textContent=data.answer;if(document.getElementById("voiceMode").value==="auto")speakText(data.answer);document.getElementById("voiceStatus").textContent="AI response received."}catch(err){out.textContent="Error: "+err.message;document.getElementById("voiceStatus").textContent="Connection problem. Please try again."}finally{button.disabled=false;button.textContent="✧ Ask AI Assistant";if(window.turnstile)window.turnstile.reset()}}
+renderAll();
+</script>
 </body>
 </html>
