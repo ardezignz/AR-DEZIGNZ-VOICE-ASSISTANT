@@ -202,7 +202,69 @@
 
     document.getElementById("ask").onclick = askAI;
 
-    document.getElementById("start").onclick = () => {
+    
+document.getElementById("start").onclick = async () => {
+  const SpeechRecognition =
+    window.SpeechRecognition || window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    statusBox.textContent = "Voice recognition is not supported in this browser.";
+    return;
+  }
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    statusBox.textContent = "Microphone access is unavailable.";
+    return;
+  }
+
+  try {
+    statusBox.textContent = "Requesting microphone access...";
+
+    // First request microphone permission
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: true
+    });
+
+    // Release microphone after permission is granted
+    stream.getTracks().forEach(track => track.stop());
+
+    if (recognition) {
+      recognition.abort();
+      recognition = null;
+    }
+
+    recognition = new SpeechRecognition();
+    recognition.lang = "en-US";
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      statusBox.textContent = "Listening... Speak now.";
+    };
+
+    recognition.onresult = (event) => {
+      const transcript = event.results[0][0].transcript;
+      messageBox.value = transcript;
+      statusBox.textContent = "Voice converted! Press Ask AI.";
+    };
+
+    recognition.onerror = (event) => {
+      statusBox.textContent = "Voice error: " + event.error;
+    };
+
+    recognition.onend = () => {
+      recognition = null;
+    };
+
+    recognition.start();
+
+  } catch (error) {
+    statusBox.textContent =
+      "Microphone access error: " + error.message;
+  }
+};
+
       const SpeechRecognition =
         window.SpeechRecognition || window.webkitSpeechRecognition;
 
